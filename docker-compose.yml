@@ -44,3 +44,42 @@ services:
       options:
         max-size: 5m
         max-file: "2"
+
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: beszel
+    restart: unless-stopped
+    # Somente IPv4: a placa tem IPv6 publico
+    ports:
+      - "0.0.0.0:8090:8090"
+    environment:
+      TZ: America/Fortaleza
+      USER_EMAIL: ${BESZEL_EMAIL}
+      USER_PASSWORD: ${BESZEL_PASSWORD}
+    volumes:
+      - /dados/beszel/hub:/beszel_data
+      - /dados/beszel/socket:/beszel_socket
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
+
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      KEY: ${BESZEL_KEY}
+    volumes:
+      - /dados/beszel/agent:/var/lib/beszel-agent
+      - /dados/beszel/socket:/beszel_socket
+      # Da ao agente acesso equivalente a root no host
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
