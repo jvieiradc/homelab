@@ -1,0 +1,10 @@
+# Segredos
+.env
+*.env
+!.env.example
+
+dados/
+config.json
+
+# Notas locais, com dados da rede
+CLAUDE.local.md

@@ -1,0 +1,46 @@
+services:
+  isponsorblocktv:
+    image: ghcr.io/dmunozv04/isponsorblocktv:latest
+    container_name: isponsorblocktv
+    restart: unless-stopped
+    # Necessario para a descoberta automatica da TV
+    network_mode: host
+    environment:
+      TZ: America/Fortaleza
+    volumes:
+      - /dados/isponsorblocktv:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
+
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    # Somente IPv4: a placa tem IPv6 publico e nao deve virar um DNS aberto
+    ports:
+      - "0.0.0.0:53:53/tcp"
+      - "0.0.0.0:53:53/udp"
+      - "0.0.0.0:80:80/tcp"
+      - "0.0.0.0:443:443/tcp"
+    environment:
+      TZ: America/Fortaleza
+      FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
+      # Exigido na rede bridge padrao do Docker
+      FTLCONF_dns_listeningMode: ALL
+      FTLCONF_dns_upstreams: 1.1.1.1;1.0.0.1
+      # Historico menor para poupar o cartao
+      FTLCONF_database_maxDBdays: "30"
+      # O relogio e sincronizado pelo sistema da placa
+      FTLCONF_ntp_sync_active: "false"
+    volumes:
+      - /dados/pihole:/etc/pihole
+    cap_add:
+      - SYS_NICE
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
