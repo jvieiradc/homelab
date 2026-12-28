@@ -8,3 +8,6 @@ config.json
 
 # Notas locais, com dados da rede
 CLAUDE.local.md
+
+# Copia dos dados e segredos da placa
+/backup/
